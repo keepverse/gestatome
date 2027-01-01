@@ -51,8 +51,8 @@ root model. The coordinator is therefore kept deliberately thin.
    never by a workspace-wide pin table.
 4. **No coordinator bootstrap/check framework.** Setup is ordinary `git
    clone` of each sibling (listed in the coordinator README; Keepverse
-   siblings clone into `gk-workflow/`). Private siblings require their
-   normal credentials and fail by name; there is no light/full CI split
+   siblings clone into `gk-workflow/`). Every sibling is
+   public, so cloning needs no credentials; there is no light/full CI split
    to maintain.
 5. **Integration is explicit.** A cross-repository gate is justified only
    by a real integrated slice. It checks out the required siblings beside

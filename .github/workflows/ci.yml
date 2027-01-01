@@ -14,7 +14,7 @@ jobs:
     steps:
       # ADR-0005: this repository owns only its product layer. Sibling
       # repositories are independent (coordinated by keepverse/gestatome-workspace
-      # docs only); public CI must not clone private siblings or duplicate
+      # docs only); public CI must not clone siblings or duplicate
       # their workflows.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (pinned by SHA)
       - name: Check ADR index, debt ledger, and no-submodule rule
