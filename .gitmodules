@@ -1,0 +1,9 @@
+[submodule "engines/gk-core"]
+	path = engines/gk-core
+	url = https://github.com/keepverse/gk-core.git
+[submodule "forks/marinara"]
+	path = forks/marinara
+	url = https://github.com/keepverse/marinara-engine.git
+[submodule "forks/vcmi"]
+	path = forks/vcmi
+	url = https://github.com/keepverse/vcmi.git

@@ -126,7 +126,7 @@ function parseRegistry() {
     }
     if (/^-+$/.test(cells[0].replace(/\s/g, "")) || cells.every((c) => /^[-: ]+$/.test(c))) continue;
     rows.push({
-      path: cells[col.path],
+      path: cells[col.path].replace(/`/g, ""),
       pin: cells[col.pin].replace(/`/g, ""),
       status: cells[col.status].toLowerCase(),
     });
