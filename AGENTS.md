@@ -198,6 +198,11 @@ to think is mandatory; writing a file about it is not.
 
 ## Workspace & forks — entropy control
 
+**Read [docs/workspace-setup.md](docs/workspace-setup.md) before cloning,
+branching, or editing any sibling.** It is the operational standard for
+layout, clone commands, and the work branch per repo; this section is the
+principle behind it.
+
 Follow [ADR-0005](docs/adr/0005-sibling-workspace-not-submodules.md):
 `gestatome-workspace` is a thin coordinator repo (docs only, no pin
 manifest, no bootstrap framework). Keepverse is a **nested** workspace:
