@@ -48,10 +48,18 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
 ## Working rules
 
 - **Language & tokens:** all docs — incl. this file — in English; code
-  identifiers/ids/refusals are English tokens; player-facing text via
-  locale keys only (English source, fallback English), never hard-coded
-  in logic or GUI (buttons, toasts, errors, `aria-label`, titles).
-  Lore/GM prose in session language is not GUI chrome.
+  identifiers/ids/refusals are English tokens. Vietnamese concept names
+  appear only as player-facing labels via locale keys, never as code
+  tokens (no `TuVi`; use `CultivationProgress`), and internal ids are
+  contracts rendered through keys, never shown raw.
+- **GUI must support i18n — no hard-coded strings:** every player-facing
+  string (buttons, labels, empty states, toasts, errors, tooltips,
+  `aria-label`, window titles) is a stable locale key; English source in
+  `locales/en.json`, other locales are subsets with matching interpolation
+  variables, missing keys fall back to English. New GUI never hard-codes
+  English or Vietnamese; when touching a file, migrate the strings that
+  edit touches. Lore/GM prose and player text keep the session language —
+  they are not GUI chrome. Enforced by `scripts/check-locales.mjs` (CI).
 - **License:** AGPL-3.0-only. Never relicense a vendored tree (each keeps
   its own license); any third-party import updates `NOTICE.md` in the
   same commit (source, version/commit, license, dated change note).
@@ -82,6 +90,24 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
 - **Long/multi-wave work:** durable state in project files, not chat
   memory; decompose just-in-time; reconcile each wave against the goal;
   record scope/goal changes, never silent drift.
+
+## Maintenance discipline (entropy is regression)
+
+- **Determinism is a feature:** all randomness comes from seeded RNGs;
+  replaying a session's receipts reproduces its outcomes exactly. No
+  `Date.now`/`Math.random` in simulation paths — inject clock and seed.
+- **Pin everything:** dependencies, toolchains, CI actions, and upstream
+  trees by exact version/commit. Floating ranges (`latest`, `^`) are
+  drift debt; a bump is one explicit, tested commit.
+- **One slice, one commit story:** complete the slice end-to-end before
+  opening the next; never mix a behavior change with a refactor, a pin
+  bump with a feature, or a formatting sweep into a logic commit.
+- **CI green is the bar for "done":** a check that is allowed to stay red
+  trains everyone to ignore checks. Fix or delete it; never loosen a
+  check merely to make a change pass.
+- **Deprecate, don't abandon:** superseded paths stay readable or get a
+  migration note (ADR + version); silent breakage of saved sessions is
+  a data-loss bug, not a cleanup.
 
 ## Submodules & forks — entropy control
 

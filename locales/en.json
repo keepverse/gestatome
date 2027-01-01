@@ -1,0 +1,10 @@
+{
+  "app": {
+    "tagline": "Where deeds become a tome.",
+    "bind": "Bind my story"
+  },
+  "session": {
+    "create": "Start a new story",
+    "empty": "No story yet. Play a turn and your first page appears here."
+  }
+}
