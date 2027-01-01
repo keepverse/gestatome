@@ -1,2 +1,9 @@
 # Default reviewers. Adjust owners as maintainers join.
 * @letuhao
+
+# Governance surface: changes here need explicit review.
+/.github/ @letuhao
+/scripts/ @letuhao
+/docs/submodules.md @letuhao
+/docs/adr/ @letuhao
+.gitmodules @letuhao

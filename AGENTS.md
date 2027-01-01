@@ -105,6 +105,28 @@ above and check all six questions:
 5. Am I pushing responsibility onto the model, the player, or test data?
 6. Has contrary evidence reopened my conclusion?
 
+## Submodules and vendored trees
+
+External trees enter this repository only through the registry in
+[docs/submodules.md](docs/submodules.md) — one row per tree: path, remote,
+exact pinned commit (full SHA, never a branch), mode, purpose, status.
+
+- Register before adding; an unregistered submodule must never be
+  committed. `node scripts/check-submodules.mjs` (also in CI) fails if
+  `.gitmodules`, the registry, and the checkouts disagree, if a pin is
+  not an exact SHA, or if a submodule checkout has loose uncommitted
+  changes.
+- Submodules are for forks we patch or must build from source. Stable
+  external dependencies are consumed as pinned packages/services behind
+  contracts — vendoring a copy "just in case" is how entropy starts.
+- Bumping a pin: commit inside the submodule's own repository first,
+  then bump pointer + registry row in one commit here, recording the
+  upstream milestone. Before editing any vendored file, check the drift
+  between the pin and current upstream; keep fork hooks thin and in
+  fork-owned files, and merge upstream early while deltas are small.
+- Removal: set the row to `removed` with a reason for one cycle before
+  deleting it from the registry.
+
 ## Decisions
 
 Architecture and behavior decisions get a short ADR in
