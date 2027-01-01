@@ -8,13 +8,14 @@ former `docs/submodules.md` registry.
 GestaTome initially registered `gk-core`, `marinara-engine`, and `vcmi`
 as Git submodules of the product repository. That made the product repo
 own the pin state and checkout cleanliness of independently evolving
-systems, forced a light/full checkout split in CI (the Marinara fork is
-private), and diverged from Keepverse's actual model.
+systems, forced a light/full checkout split in CI (the Marinara fork
+was private at the time), and diverged from Keepverse's actual model.
 
 Keepverse does not run as one repository. It is a coordinator workspace
-(`keepverse/gk-workflow`) beside independent sibling repositories:
-`gk-core`, `gk-web`, `gk-forge`, `gk-fusion`, `gk-data`, `gk-content`,
-`gk-assets`, `gk-tests`, and `gk-vcmi`. Each sibling owns its history,
+(`keepverse/gk-workflow`) **containing** the independent sibling
+repositories `gk-core`, `gk-web`, `gk-forge`, `gk-fusion`, `gk-data`,
+`gk-content`, `gk-assets`, `gk-tests`, and `gk-vcmi` inside it. Each
+sibling owns its history,
 workflows, releases, and access rules. Cross-repository gates explicitly
 checkout siblings beside one another; a clone that lacks a sibling
 refuses by name instead of silently passing a subset. Representing

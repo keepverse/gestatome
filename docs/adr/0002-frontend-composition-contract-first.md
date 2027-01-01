@@ -85,5 +85,6 @@ is a second host or independently deployed remotes.
 
 - [ADR-0001](0001-llm-proposes-engine-writes.md) — the ownership boundary these surfaces render.
 - [Vertical slices](../vertical-slices.md) — Slice 3 (read surfaces) and Slice 5 (world bridge) land under this ADR.
-- [Submodule registry](../submodules.md) — host/fork trees and their pins.
+- Workspace layout and clone standard: the coordinator README at
+  `keepverse/gestatome-workspace` (see ADR-0005).
 - [Lessons](../lessons.md) — fork-coupling failure this decision replaces.

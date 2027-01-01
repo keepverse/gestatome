@@ -144,10 +144,11 @@ and quantities before/after.
 **Failed:** deliverables lived in owner-local caches, sibling repos, and
 unpushed submodule commits; a clean clone could not reproduce the system.
 
-**Rule:** after finishing, another developer clones with submodules,
+**Rule:** after finishing, another developer clones the workspace by the
+coordinator README's commands (ADR-0005: sibling repos, no submodules),
 builds, and plays — or follows a pinned URL/commit/digest/license fetch
-command in-repo. Every touched repo ends clean and pushed, submodule
-pointers matching remote HEADs. Commit the task in every repo it touched.
+command in-repo. Every touched repo ends clean and pushed. Commit the
+task in every repo it touched.
 
 ## 15. Merge early or pay compound interest
 
