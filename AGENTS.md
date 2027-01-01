@@ -211,14 +211,10 @@ README at `keepverse/gestatome-workspace`**
 standard for layout, clone commands, and the work branch per repo; this
 section is the principle behind it.
 
-Follow [ADR-0005](docs/adr/0005-sibling-workspace-not-submodules.md):
-`gestatome-workspace` is a thin coordinator repo (docs only, no pin
-manifest, no bootstrap framework). Keepverse is a **nested** workspace:
-its coordinator `gk-workflow` contains `gk-core`, `gk-web`, `gk-forge`,
-`gk-fusion`, `gk-data`, `gk-content`, `gk-assets`, `gk-tests`, and
-`gk-vcmi` inside it — beside `gestatome`, `marinara-engine`, and `vcmi`
-at the outer level. `gk-core` alone is never shorthand for Keepverse.
-**No submodules** in this repo or the coordinator.
+The coordinator is thin and docs-only; Keepverse is nested inside it.
+The principle (ADR-0005): **no submodules, no pin manifest, no bootstrap
+framework** — here or in the coordinator. Layout details live only in
+the coordinator README above; do not restate them here.
 
 - This repo's CI guards its own ADR index, debt ledger, and locales; it
   never claims sibling cleanliness and never copies another repo's gates.
@@ -248,11 +244,10 @@ Unfamiliar area: INDEX → ADRs → source.
 
 ## Delivery
 
-- Commit + push in **every touched repo** when a task is done; every
-  touched repo ends clean and pushed (verified against its own remote).
-  This is a workspace-wide rule owned by the coordinator
-  (`keepverse/gestatome-workspace` AGENTS.md) — follow it there; this
-  repo does not restate it.
+- Workspace-wide delivery rules (commit + push in every touched repo,
+  fresh-clone sufficiency) are owned by the coordinator AGENTS.md at
+  `keepverse/gestatome-workspace` — follow them there. This repo does
+  not restate them.
 - Fresh clone must suffice per repo: clone each sibling by its own
   remote per the coordinator README; no reliance on local caches or
   owner-only sibling checkouts beyond documented access requirements.

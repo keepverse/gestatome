@@ -147,8 +147,8 @@ unpushed submodule commits; a clean clone could not reproduce the system.
 **Rule:** after finishing, another developer clones the workspace by the
 coordinator README's commands (ADR-0005: sibling repos, no submodules),
 builds, and plays — or follows a pinned URL/commit/digest/license fetch
-command in-repo. Every touched repo ends clean and pushed. Commit the
-task in every repo it touched.
+command in-repo. (The workspace-wide commit+push discipline itself lives
+in the coordinator AGENTS.md; this lesson records only the failure mode.)
 
 ## 15. Merge early or pay compound interest
 

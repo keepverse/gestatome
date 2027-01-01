@@ -23,6 +23,9 @@ Severity: **high** = blocks a slice, correctness, or publishability;
 | TD-0008 | This repository + Keepverse — mod isolation contract unstated | ADR-0004: Factorio isolates each mod's runtime state; ours namespaces data (ADR-0003 §3) but a faulty mod's blast radius is undefined | medium | Specify isolation in the contract ADR: per-mod fault containment (a crashing/erroring mod degrades to refused proposals for its verbs, never corrupts shared state or other mods' data), plus declared resource limits where applicable. |
 | TD-0009 | This repository + Keepverse — mod species not tiered | ADR-0004: SMAPI splits data-only content packs from code mods; ours has one undifferentiated "mod" concept (ADR-0003 §3) | medium | Adopt the two-species split in the manifest schema (TD-0004): data packs (default, zero code execution) vs code mods (explicit opt-in capability, engine-side only). |
 
+| TD-0010 | This repository — guard scripts legally named for removed concepts (`check-submodules.mjs` now guards ADR index/debt ledger/no-submodule reintroduction) | AGENTS.md anti-entropy: a misleading living name sends readers hunting for a submodule system that no longer exists | low | Rename to `check-governance.mjs` in a dedicated rename commit (update CI + coordinator README reference in the same change). |
+| TD-0011 | Coordinator + this repository — `ubuntu-latest` runner label in gestatome CI is a floating label with no SHA-pin mechanism | AGENTS.md portability rule (pin everything exact): runner labels are the one unpinnable surface; currently accepted, documented here so it is a decision, not an oversight | low | Revisit when GitHub offers pinned runner images by digest; until then keep the label and this row. |
+
 ## Recording new debt
 
 One row per violation: stable ID (`TD-NNNN`), precise location,

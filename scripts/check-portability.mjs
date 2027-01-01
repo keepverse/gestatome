@@ -33,10 +33,10 @@ const errors = [];
 function walk(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
-    if (name === "node_modules" || name === ".git" || name === "dist" || name.startsWith(".")) {
-      if (name.startsWith(".")) continue;
-      continue;
-    }
+    // Skip only true build/VCS dirs. Dot-directories such as .github/ are
+    // tracked config and MUST be scanned — skipping them was the blind
+    // spot that let a floating action ref pass its own guard (audit 2027-01-01).
+    if (name === "node_modules" || name === ".git" || name === "dist") continue;
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) out.push(...walk(p));
