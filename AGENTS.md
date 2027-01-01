@@ -91,6 +91,29 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
   memory; decompose just-in-time; reconcile each wave against the goal;
   record scope/goal changes, never silent drift.
 
+## Modding-support awareness (ADR-0003) — whole project, incl. Keepverse
+
+- **Every architecture decision answers the modding question:** can a
+  mod extend this through a declared seam (new verb/entity/rule/data via
+  contract), or only by editing core? "Core edit" needs ADR justification
+  and a debt-ledger row ([docs/tech-debt.md](docs/tech-debt.md)).
+- **Choose patterns for extensibility:** data-driven registries,
+  handler/verb tables, schema'd content packs, versioned contract
+  extension points. No hard-coded switch/if chains for completable
+  features; new commands join the registry, new content enters as data.
+- **Mods are external packages, never bundled code or content:** manifest
+  (id, version, contract compatibility, declared capabilities, license).
+  Mods propose through the same validate → write → receipt loop; no
+  direct state writes, no second store, no ambient capabilities —
+  undeclared capability = contract proposal (ADR), not a workaround.
+- **Surfaces stay mod-neutral:** mod-added data renders generically via
+  the contract + the mod's own locale keys; zero per-mod frontend code.
+  Explicit capability belongs entirely to a user-installed mod package —
+  never shipped here, never given dedicated slots (rule 7).
+- **Violations are debt, registered where they live:** existing trees
+  that predate this rule get ledger rows (location, clause, severity,
+  migration path). New violations need an ADR; paying debt deletes the row.
+
 ## Frontend composition (ADR-0002)
 
 - **Surfaces are independent packages, hosts are thin.** Each surface

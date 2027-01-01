@@ -14,10 +14,13 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Normalize to forward slashes first: on Windows, fileURLToPath yields
+// backslash paths, and dirname/join on a mixed form can silently resolve
+// to the wrong parent (observed: temp-copy runs read the wrong tree).
+const root = resolve(join(dirname(fileURLToPath(import.meta.url).replace(/\\/g, "/")), ".."));
 const errors = [];
 const warnings = [];
 
@@ -46,7 +49,32 @@ function checkAdrIndex() {
     if (!index.includes(f)) errors.push(`docs/adr/${f} is not listed in docs/INDEX.md — unindexed decisions will be lost.`);
   }
 }
+
+// Debt ledger must exist and carry well-formed rows (ADR-0003):
+function checkDebtLedger(rootDir, errs) {
+  // every TD-NNNN row needs severity and a migration path, else the
+  // ledger rots into folklore again.
+  const debtFile = join(root, "docs", "tech-debt.md");
+  if (!existsSync(debtFile)) {
+    errors.push("docs/tech-debt.md is missing — rule violations must be recorded, not rediscovered (ADR-0003).");
+  } else {
+    const debt = readFileSync(debtFile, "utf8");
+    const ids = new Set();
+    for (const line of debt.split(/\r?\n/)) {
+      if (!line.trim().startsWith("|")) continue;
+      const cells = line.split("|").slice(1, -1).map((s) => s.trim());
+      if (cells.length < 5 || !/^TD-\d{4}$/.test(cells[0])) continue;
+      const [id, loc, rule, sev, path] = cells;
+      if (ids.has(id)) errors.push(`Duplicate debt id ${id} in docs/tech-debt.md.`);
+      ids.add(id);
+      if (!loc || !rule) errors.push(`${id}: missing location or violated rule in docs/tech-debt.md.`);
+      if (!/^(high|medium|low)$/i.test(sev)) errors.push(`${id}: severity "${sev}" must be high, medium, or low.`);
+      if (!path || path === "—" || path === "-") errors.push(`${id}: migration path is required — debt without an exit plan is abandonment.`);
+    }
+  }
+}
 checkAdrIndex();
+checkDebtLedger(root, errors);
 
 // --- Parse .gitmodules (minimal, dependency-free) ---------------------------
 function parseGitmodules() {
@@ -122,6 +150,12 @@ for (const row of planned) {
 }
 
 if (subs.length === 0 && active.length === 0) {
+  if (errors.length > 0) {
+    for (const w of warnings) console.warn(`WARN: ${w}`);
+    for (const e of errors) console.error(`ERROR: ${e}`);
+    console.error(`\n${errors.length} problem(s). Fix the registry, .gitmodules, and checkouts so all three agree, in one commit.`);
+    process.exit(1);
+  }
   console.log(`OK: no submodules yet (${planned.length} planned). Registry and .gitmodules agree.`);
   process.exit(0);
 }

@@ -48,7 +48,11 @@ on this repository's internals beyond those contracts.
 - **No shipped explicit content.** This repository ships clean default
   content only. Adult or explicit material is never bundled here — it can
   only ever arrive later as user-installed mods through the generic
-  extension seams, which are not part of the default build.
+  extension seams, which are not part of the default build. Modding
+  support is an architecture rule across this project and Keepverse
+  ([ADR-0003](docs/adr/0003-modding-support-is-an-architecture-rule.md)):
+  extensibility by declared contract seams, mods as external packages,
+  legacy violations tracked in the [debt ledger](docs/tech-debt.md).
 - **No second source of truth.** No duplicate save/state authority inside
   the frontend layer, and no LLM-invented state.
 - **No regex over prose.** Player text and model narration are natural

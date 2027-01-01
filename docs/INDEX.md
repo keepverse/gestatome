@@ -9,3 +9,5 @@ One line per document. Read this first, then the ADR, then source.
 | [adr/0001-llm-proposes-engine-writes.md](adr/0001-llm-proposes-engine-writes.md) | Founding boundary: LLM proposes/narrates, engine holds state and receipts | Accepted |
 | [submodules.md](submodules.md) | Registry of external trees: pins, modes, purposes; machine-checked by `scripts/check-submodules.mjs` | Living |
 | [adr/0002-frontend-composition-contract-first.md](adr/0002-frontend-composition-contract-first.md) | Frontend composition: contract-first surfaces in thin hosts, staged toward federation; reuse-survey rule | Accepted |
+| [tech-debt.md](tech-debt.md) | Technical-debt ledger: registered rule violations with migration paths | Living |
+| [adr/0003-modding-support-is-an-architecture-rule.md](adr/0003-modding-support-is-an-architecture-rule.md) | Modding-support awareness as architecture rule (both repos); violations recorded as debt | Accepted |

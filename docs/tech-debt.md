@@ -1,0 +1,28 @@
+# Technical debt ledger
+
+Registered violations of project rules — including the modding-support
+rule ([ADR-0003](adr/0003-modding-support-is-an-architecture-rule.md)) —
+with location, violated clause, severity, and migration path. Debt is
+recorded here instead of living in folklore. Paying down debt removes
+the row (in the same commit that does the work); adding a row without
+an ADR justification is a review-blocking defect.
+
+Severity: **high** = blocks a slice, correctness, or publishability;
+**medium** = will compound if untouched; **low** = cleanup when nearby.
+
+| ID | Location | Violated rule | Severity | Migration path |
+|---|---|---|---|---|
+| TD-0001 | Predecessor tree (Dynamic Story Studio, frozen blueprint) — fork game services and generation path | ADR-0003 §1–2: sim logic closed inside the LLM frontend; extension required core surgery; LLM made to do arithmetic/state | high | Do not migrate. Rebuild clean under ADR-0001/0002/0003 (this repository + Keepverse); predecessor stays provenance only. |
+| TD-0002 | Predecessor tree — TS Data Engine authority, TS cultivation core, PF2e default content | ADR-0001: second canonical store / second rules source beside the engine | high | Already superseded engine-side (Keepverse owns state + C# cultivation, parity-evidenced). In this repository: consume contracts only; never reintroduce a local store. |
+| TD-0003 | Predecessor tree — explicit content woven into defaults, widgets, setup seeding, fixtures | ADR-0003 §5 + AGENTS.md rule 7: explicit material must never ship in the public tree or occupy schema slots | high | Content lives outside this repository permanently. Public defaults stay clean; any future mod is external user content behind the contract. |
+| TD-0004 | This repository — no mod manifest/schema yet (no mods exist) | ADR-0003 §3–4: mod package format (manifest, contract version, declared capabilities) is defined as a rule before the first mod, but not yet implemented as schema | medium | Land the manifest schema + capability registry with Slice 2 (session), before any mod-loading code. Blocked-on is fine; silent absence is not. |
+| TD-0005 | This repository — stage-1 surface boundaries are convention-only (no import-boundary check in CI yet) | ADR-0002 §5: boundaries should be mechanical where cheap | low | Add an import-boundary lint when the first real surface package lands (Slice 3); until then review enforces it. |
+
+## Recording new debt
+
+One row per violation: stable ID (`TD-NNNN`), precise location,
+violated rule/ADR clause, severity, and the migration path (what
+"fixed" looks like, not just "refactor someday"). Link the ADR that
+justifies carrying it. If a violation is discovered during a slice,
+register it in the same commit — debt found late is usually debt that
+was visible early and not written down.
