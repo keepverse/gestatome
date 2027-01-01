@@ -12,6 +12,36 @@ intent -> LLM structured proposal -> engine validates/writes or refuses
 Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
 [docs/adr/](docs/adr/). Delivery order: [docs/vertical-slices.md](docs/vertical-slices.md).
 
+## How work starts — explore, reason, plan, then act
+
+No implementation begins from the request wording alone. Every task —
+even a small fix — starts with these four steps, in order. The plan may
+be a paragraph in chat; it does not need a document. Spending the effort
+to think is mandatory; writing a file about it is not.
+
+1. **Explore first.** Read the involved code, docs, tests, history, and
+   owning-repo guides before deciding. For workspace/layout/integration
+   goals, read the existing workspace's own setup docs (e.g. Keepverse
+   `AGENTS.md`, `docs/contributing/dev-setup.md`,
+   `docs/contributing/architecture-map.md`) — never infer its model from
+   one folder or one file. State what exists, what is missing, and what
+   is already being done elsewhere (reuse survey, ADR-0002).
+2. **Reason explicitly.** Name the goal in operational terms, the
+   constraints, the alternatives considered, and why the chosen shape
+   wins. If evidence contradicts the request's implicit assumption (a
+   named repo is not the whole system; a remembered layout is wrong),
+   correct the assumption before acting — do not build on it.
+3. **Plan before acting.** Break the goal into ordered tasks with
+   dependencies, entry/exit checks, and the repositories each task
+   touches. Large or unclear work is agreed in chat first; work that
+   outlives one session keeps one short durable plan in the repo and
+   reconciles against it. Ad-hoc edits with no task order are a defect.
+4. **Execute in plan order, verify each step.** One logical change per
+   commit (no `git add -A` across owners). Report what was run, what was
+   not run, and any step where reality broke the plan — then re-plan
+   instead of patching forward blindly. Re-exploration is required
+   whenever a step contradicts the survey.
+
 ## Non-negotiables
 
 1. **Engine holds truth; LLM proposes and narrates.** No model arithmetic
