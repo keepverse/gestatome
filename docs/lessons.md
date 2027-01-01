@@ -114,7 +114,64 @@ as proof the system worked.
 Status claims require evidence on the build users receive: real action →
 processing → observable consequence → recheck, with limits recorded.
 
-## 11. Words must mean what they say
+## 12. Fork plumbing that transforms data breaks silently
+
+**Failed:** a passthrough/tracing wrapper in a fork subtly changed a
+request signature and stream behavior; text-level merges all looked
+clean, and only upstream's own test suite caught the semantic break.
+
+**Rule:** passthrough layers only listen — never transform forwarded
+data. Preserve upstream signatures byte-exactly (including odd arities).
+After every upstream merge, run upstream's full test suite and one real
+loop, not just builds: typecheck-green merges have shipped duplicate
+routes and deadlocks that only a live server exposes.
+
+## 13. Rights are three separate questions in a game
+
+**Failed:** GM/LLM creation of people, objects, and plot points was
+judged as one blob — either "the LLM invented a person, bug" or "the LLM
+may do anything". Both readings produced false bug reports and false
+passes.
+
+**Rule:** check creation rights, knowledge rights, player decision
+rights, and state-write conditions separately, per mode/package/session
+rules. Seeing an extra person in an opening scene proves nothing; a
+wrong inventory is proven by cross-checking narration, item commands,
+and quantities before/after.
+
+## 14. A fresh clone must be sufficient
+
+**Failed:** deliverables lived in owner-local caches, sibling repos, and
+unpushed submodule commits; a clean clone could not reproduce the system.
+
+**Rule:** after finishing, another developer clones with submodules,
+builds, and plays — or follows a pinned URL/commit/digest/license fetch
+command in-repo. Every touched repo ends clean and pushed, submodule
+pointers matching remote HEADs. Commit the task in every repo it touched.
+
+## 15. Merge early or pay compound interest
+
+**Failed:** upstream absorbed months of drift before a merge was
+attempted; the fork's hot-file edits collided with upstream's refactor
+at maximal scale.
+
+**Rule:** small owned surface, thin hooks, frequent merges. A standing
+"new upstream exists" reminder that stays red is accumulating debt —
+clear it immediately in the merge commit that updates the pin.
+
+## 16. Changing an LLM call path is a context change, not a code change
+
+**Failed:** history mixing across knowledge/role/branch, prompt heads
+churning, and pending jobs resubmitted against rewritten state produced
+wrong-context turns that looked like model failures.
+
+**Rule:** when changing the call path, split history by knowledge/role/
+branch; test two jobs sharing a room key at send time and at receipt
+rebuild; keep the head stable and append; distinguish save key, session,
+request id, and KV cache; never resend over pending work; compare old
+vs new path on separate test data before changing any default.
+
+## 17. Words must mean what they say
 
 **Failed:** "block" was used for both observation points and rejection,
 sending later readers to fix measuring code as if it were filtering code.

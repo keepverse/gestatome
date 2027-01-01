@@ -1,135 +1,132 @@
 # Working in GestaTome
 
-GestaTome is the public storytelling product layer: the player plays inside
-a simulated world, the deterministic Keepverse engine holds state, and the
-session is bound into a readable tome. This file is the contract every
-agent and contributor works under. Read it before changing anything.
-
-## The architecture in one loop
-
-Architecture means the loop the player completes on the default path:
+The public product layer: the player plays inside a simulated world, the
+deterministic Keepverse engine holds state, and the session is bound into
+a readable tome.
 
 ```
-player intent -> LLM structured proposal -> engine validates/writes or refuses
--> receipt -> narration per receipt -> HUD/story the player reads -> next turn
+intent -> LLM structured proposal -> engine validates/writes or refuses
+-> receipt -> narration per receipt -> story/HUD -> next turn
 ```
 
-- **The engine holds truth** — location, time, bag, prices, minutes, HP,
-  money, receipts. The engine computes; it never asks the model to sum,
-  schedule, or invent state.
-- **The LLM proposes and narrates.** It reads projected context, proposes
-  actions through declared schema/tools, then narrates what the engine did.
-- If a turn breaks, find the broken seam (missing data, no reader, wrong
-  context, narration ahead of the receipt). Do not blame the model by
-  default, and do not fix one gate and call the loop closed.
+Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
+[docs/adr/](docs/adr/). Delivery order: [docs/vertical-slices.md](docs/vertical-slices.md).
 
-## Hard rules (learned the expensive way)
+## Non-negotiables
 
-Full rationale in [docs/lessons.md](docs/lessons.md). These are not optional.
+1. **Engine holds truth; LLM proposes and narrates.** No model arithmetic
+   (money, time, distance, inventory), no model-managed state machine.
+   → ADR-0001.
+2. **Regex only on fixed, machine-defined patterns.** Never recover
+   intent/facts from player or model prose. Sim input is structure
+   (schema/tool call), validated by the engine.
+3. **Prompt/context/generate-path changes need a real model run** on the
+   default path, comparing the prompt actually sent. A fixture proves the
+   pipe, never the prompt. No real run → no claim it works.
+4. **Verify the whole default loop** on the build the player receives,
+   with a control case. One green gate proves one gate.
+5. **Narration matches the receipt.** Refusals narrated as done are bugs;
+   refused narration must not linger in later context as fact. Keep the
+   prompt head stable; append at the end; carry the receipt forward.
+6. **One implementation per decision.** One store, one rules source, one
+   schema per concept. Call the owner's contract; never copy logic
+   "for convenience".
+7. **Ship clean by construction.** No explicit content in this repo —
+   defaults, fixtures, examples, screenshots, or dormant schema slots.
+   Modding = generic engine seams + external user content, never bundled.
+8. **Knowledge/role/branch separation in LLM context.** Never let one
+   role's private context leak into another's prompt; served history,
+   receipts, and cache keys must distinguish turn/save/session/request.
+9. **Evidence before conclusions.** Bug = expected (source: requirement,
+   approved design, existing test) vs observed, traced on the real path.
+   Separate reproduced bug / hypothesis / experience note / proposal.
+   One run is not a product rule; never write a test that forces your own
+   expectation, then cite it as evidence.
+10. **Design written ≠ design running.** A doc describing a loop is an
+    open hole until the loop is evidenced on the received build.
 
-1. **Never make the LLM do math or manage state.** No wallet sums, clocks,
-   travel minutes, or "Here" invented in prose. The model proposes; the
-   engine validates, writes once, and issues the receipt. See ADR-0001.
-2. **Regex is only for fixed patterns.** Never parse player text or model
-   prose with regex/keywords/heuristics to recover intent or facts.
-   Machine-readable input must be produced as structure (schema/tool call)
-   by the model and validated by the engine.
-3. **A fixture is not an LLM run.** Changing prompts, context, structured
-   proposals, refusals, or the generate path requires a real model call on
-   the default path, and the actual prompt sent must be compared — the
-   prompt in source is not the prompt that was sent. No real run, no claim
-   that prompt/context is correct.
-4. **One gate passing proves one gate.** A green stub, a recorded refusal,
-   or a moving UI element does not prove the loop. Verify the full default
-   loop on the build the player receives, with a control case showing valid
-   behavior still works.
-5. **Narration must match the receipt.** If the engine refused, the story
-   must not tell it as done. Refused narration must not sit in later context
-   as if it happened. Keep the prompt head stable; append new context at
-   the end; carry the previous receipt into the next turn.
-6. **One implementation per decision.** One canonical store, one rules
-   source, one schema per concept. If Keepverse owns a decision, call it —
-   do not copy its logic into this layer "for convenience".
-7. **Content is a deliverable, not an artifact.** Canonical content, data,
-   schemas, and configs are version-controlled with manifest/license like
-   code. Scratch may be deleted; authored/generated content with design
-   decisions may not be silently abandoned outside the repo.
-8. **Ship clean by construction.** No explicit content ships in this
-   repository, ever — not as defaults, fixtures, examples, screenshots, or
-   dormant schema slots. Future modding support is generic extension seams
-   in the engine; mods are external user content, never bundled here.
-9. **Thin hooks in vendored/forked trees.** Logic that belongs to this
-   product lives in product-owned files; upstream files get minimal hooks,
-   marked and kept small. Never grow handler bodies in a fork, never run a
-   formatter sweep over a vendor tree, and merge upstream early while the
-   delta is small. Pin every upstream milestone in docs.
-10. **No god files.** A file mixing routing, lifecycle, transport, storage,
-    and computation must be split before it gains a new responsibility
-    (~600 lines in a file or ~150 lines in a function forces review).
-    New command types go through a registry/handler, new routes through a
-    route module — not another case in a giant switch.
-11. **Docs and code tokens are English.** Documentation is written in
-    English. Code identifiers (classes, variables, fields, ids, refusals)
-    are English tokens; player-facing words come from locale keys, never
-    hard-coded strings in logic. GUI text — buttons, toasts, errors,
-    `aria-label`, titles — reads from locale files (English source,
-    fallback to English when a translation is missing).
-12. **Secrets and private data never enter Git.** No keys, tokens, `.env`,
-    real saves, session histories, private prompts, or commercial assets.
-    A measurement hook is an observation point; "block" means rejecting
-    data. Use words with their exact meaning.
-13. **Evidence before conclusions.** Before calling something a bug, state
-    expected behavior, its source (owner requirement, approved design,
-    existing test), and what was observed. One playthrough or one timeout
-    is not a product rule. Keep the original question when auditing —
-    do not shrink an architecture question to the last gate that hurt.
-14. **Commit and push when done.** Every touched repository must end clean
-    (`git status` clean for owned files) with pointers/manifests matching.
-    If push fails, report the commit and the error; do not report done.
+## Working rules
 
-## Working in vertical slices
+- **Language & tokens:** all docs — incl. this file — in English; code
+  identifiers/ids/refusals are English tokens; player-facing text via
+  locale keys only (English source, fallback English), never hard-coded
+  in logic or GUI (buttons, toasts, errors, `aria-label`, titles).
+  Lore/GM prose in session language is not GUI chrome.
+- **License:** AGPL-3.0-only. Never relicense a vendored tree (each keeps
+  its own license); any third-party import updates `NOTICE.md` in the
+  same commit (source, version/commit, license, dated change note).
+- **Secrets/private data never in Git:** no keys, `.env`, tokens, real
+  saves, session histories, private prompts, commercial assets. Players
+  point to data they own. Public docs skip personal paths/profiles.
+- **Words mean what they say:** a measurement hook observes; a "block"
+  rejects. Never conflate them.
+- **No god files:** split before adding responsibility (~600-line file /
+  ~150-line function forces review; 3+ independent responsibilities too).
+  New commands → registry/handler; new routes → route module. Composition
+  roots wire, never hold business conditions. Refactor verbatim, then
+  behavior, in separate waves — tests green each wave.
+- **Content is a deliverable:** scratch may die; authored/generated data
+  with design decisions is version-controlled (manifest/license), never
+  abandoned in caches. Completion = generate → validate → integrate →
+  verify on the committed artifact → commit (code+data+manifest+license)
+  → reconcile (`git status` clean, pointers matching).
+- **Vertical slices, not layers:** one acceptance sentence + control case
+  per slice (`with [state], player finds [entry], does [action], receives
+  [result], verifies by [next action]`). Settle the user capability before
+  splitting work; record what was run and what is unchecked.
+- **Scope discipline:** assigned to implement → resolve missing links in
+  scope; asked to explain/plan/review → stop at that scope. No silent
+  requirement drops, no indefinitely-disabled features to dodge errors,
+  no default changes to make a test pass when intent is unclear (record
+  the open point instead).
+- **Long/multi-wave work:** durable state in project files, not chat
+  memory; decompose just-in-time; reconcile each wave against the goal;
+  record scope/goal changes, never silent drift.
 
-Build by complete player loop, not by layer. Each slice has one acceptance
-sentence — *"With [role/initial state], the player finds [entry point],
-does [action], receives [observable result], and verifies by [next
-action]"* — plus a control case. Record what was actually run (build,
-configuration, real model where relevant) and what remains unchecked.
+## Submodules & forks — entropy control
 
-Before concluding a cause or proposing "do not rewrite", re-read the loop
-above and check all six questions:
+Only via [docs/submodules.md](docs/submodules.md): one row per tree (path,
+remote, full-SHA pin, mode, purpose, status). Register before adding.
 
-1. Am I answering the question that was asked?
-2. Is the object the player loop, or the last gate that hurt?
-3. Does my evidence run the whole loop on the default path?
-4. Is this running in code on the received build, or only written in a doc?
-5. Am I pushing responsibility onto the model, the player, or test data?
-6. Has contrary evidence reopened my conclusion?
+- `node scripts/check-submodules.mjs` (in CI) fails on registry ↔
+  `.gitmodules` ↔ checkout disagreement, non-SHA pins, or loose changes
+  inside a submodule. Submodules = forks we patch/build from source;
+  stable deps are pinned packages/services behind contracts, not vendored.
+- Fork logic lives in fork-owned files; upstream files get thin, marked
+  hooks only — never handler bodies. Small hunks, no rewrites/reorders,
+  no formatter/`--fix` sweeps over vendor trees; format only touched lines.
+- Merge upstream early while deltas are small. Pin every milestone (ref +
+  commit in the registry row); check drift before editing vendored files.
+  After a merge: conflict-marker scan, full build, upstream regression
+  suite, plus one real playthrough of the touched loop.
+- Shared logic belongs in the upstream/shared service layer, not the fork
+  route module, or paths diverge. Follow upstream moves; fix imports in
+  the same commit.
+- Bump pin = commit in the submodule first, then pointer + registry row
+  in one commit here. Removal = `removed` row for one cycle, then delete.
+- Passthrough layers only listen; they never transform data. Byte-exact
+  upstream signatures (e.g. fetch wrappers) are preserved.
 
-## Submodules and vendored trees
+## ADRs & docs
 
-External trees enter this repository only through the registry in
-[docs/submodules.md](docs/submodules.md) — one row per tree: path, remote,
-exact pinned commit (full SHA, never a branch), mode, purpose, status.
+New decision → short ADR in `docs/adr/NNNN-slug.md` (Context/Decision/
+Consequences/References) in the same commit; otherwise only fix docs
+that are now wrong. Lean: long-term memory only (decision + why +
+constraints + where source lives) — no copied code/logs/session data.
+`docs/INDEX.md`: one line per doc; superseded docs link forward.
+Unfamiliar area: INDEX → ADRs → source.
 
-- Register before adding; an unregistered submodule must never be
-  committed. `node scripts/check-submodules.mjs` (also in CI) fails if
-  `.gitmodules`, the registry, and the checkouts disagree, if a pin is
-  not an exact SHA, or if a submodule checkout has loose uncommitted
-  changes.
-- Submodules are for forks we patch or must build from source. Stable
-  external dependencies are consumed as pinned packages/services behind
-  contracts — vendoring a copy "just in case" is how entropy starts.
-- Bumping a pin: commit inside the submodule's own repository first,
-  then bump pointer + registry row in one commit here, recording the
-  upstream milestone. Before editing any vendored file, check the drift
-  between the pin and current upstream; keep fork hooks thin and in
-  fork-owned files, and merge upstream early while deltas are small.
-- Removal: set the row to `removed` with a reason for one cycle before
-  deleting it from the registry.
+## Delivery
 
-## Decisions
-
-Architecture and behavior decisions get a short ADR in
-`docs/adr/NNNN-slug.md` (Context / Decision / Consequences / References)
-in the same commit. Lean docs only: what must be remembered long-term,
-why, and where the source lives — never copied code, logs, or session data.
+- Commit + push when a task is done; every touched repo ends clean
+  (`git status` clean for owned files). Push failure → report commit +
+  error, never "done". Exempt only on explicit instruction or genuine block.
+- Fresh clone must suffice (`--recurse-submodules` / documented fetch):
+  no reliance on local caches, sibling checkouts, or owner-only trees.
+- Before first public push of a new surface: docs English, GUI
+  EN/VI-switchable, CONTRIBUTING/SECURITY present, secret/commercial scan
+  clean, corresponding source available. Owner opens publish rounds;
+  agents never publish on their own.
+- Background execution on Windows: one reused hidden session, capture
+  exit codes, `windowsHide`, no interactive windows unless asked, hidden
+  browser for automated tests.
