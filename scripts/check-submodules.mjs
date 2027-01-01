@@ -2,8 +2,8 @@
 // GestaTome product-repository governance check.
 //
 // ADR-0005 removed submodules: sibling repositories are independent and
-// their reproducible composition lives in gestatome-workspace/workspace.yaml.
-// This script therefore guards only this repository's own audit trail:
+// coordinated by docs only (keepverse/gestatome-workspace README); there
+// is no pin manifest. This script guards only this repo's audit trail:
 //   1. ADR files are numbered uniquely and indexed in docs/INDEX.md.
 //   2. docs/tech-debt.md exists and every TD-NNNN row is well formed.
 //   3. No .gitmodules or tracked submodule metadata reappears here.
@@ -78,7 +78,7 @@ checkDebtLedger(root, errors);
 
 // ADR-0005: sibling repositories live in gestatome-workspace, not here.
 if (existsSync(join(root, ".gitmodules"))) {
-  errors.push(".gitmodules exists in the product repository — ADR-0005 forbids submodules here; composition belongs in gestatome-workspace/workspace.yaml.");
+  errors.push(".gitmodules exists in the product repository — ADR-0005 forbids submodules here; composition is documented in keepverse/gestatome-workspace README.");
 }
 const tracked = git(["ls-files"], root);
 if (tracked !== null) {
@@ -91,7 +91,7 @@ if (tracked !== null) {
   warnings.push("git ls-files unavailable; tracked submodule metadata check skipped.");
 }
 if (existsSync(join(root, "docs", "submodules.md"))) {
-  errors.push("docs/submodules.md still exists — replace it with the gestatome-workspace manifest model (ADR-0005).");
+  errors.push("docs/submodules.md still exists — remove it; the workspace model is ADR-0005 (docs-only coordinator).");
 }
 
 for (const w of warnings) console.warn(`WARN: ${w}`);

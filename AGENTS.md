@@ -195,28 +195,25 @@ to think is mandatory; writing a file about it is not.
 ## Workspace & forks — entropy control
 
 Follow [ADR-0005](docs/adr/0005-sibling-workspace-not-submodules.md):
-`gestatome-workspace` is a separate coordinator repo. Keepverse is the
-full sibling set (`gk-workflow` plus `gk-core`, `gk-web`, `gk-forge`,
-`gk-fusion`, `gk-data`, `gk-content`, `gk-assets`, `gk-tests`, `gk-vcmi`),
-beside `gestatome`, `marinara-engine`, and `vcmi`; `gk-core` alone is
-never shorthand for Keepverse.
-**No submodules** in this repo or the coordinator. Reproducible
-composition lives only in `gestatome-workspace/workspace.yaml`
-(remote, sibling path, role, visibility, exact SHA) and is verified by
-that repo's `scripts/check-workspace.mjs`.
+`gestatome-workspace` is a thin coordinator repo (docs only, no pin
+manifest, no bootstrap framework). Keepverse is a **nested** workspace:
+its coordinator `gk-workflow` contains `gk-core`, `gk-web`, `gk-forge`,
+`gk-fusion`, `gk-data`, `gk-content`, `gk-assets`, `gk-tests`, and
+`gk-vcmi` inside it — beside `gestatome`, `marinara-engine`, and `vcmi`
+at the outer level. `gk-core` alone is never shorthand for Keepverse.
+**No submodules** in this repo or the coordinator.
 
 - This repo's CI guards its own ADR index, debt ledger, and locales; it
   never claims sibling cleanliness and never copies another repo's gates.
-- Change a sibling in its own repo first, then bump its manifest SHA in
-  the coordinator. Stable deps are consumed as pinned contracts, not
-  vendored copies.
+- Change a sibling in its own repo only. Stable deps are consumed as
+  pinned contracts, not vendored copies.
 - Fork logic lives in fork-owned files; upstream files get thin, marked
   hooks only — never handler bodies. Small hunks, no rewrites/reorders,
   no formatter/`--fix` sweeps over vendor trees; format only touched lines.
-- Merge upstream early while deltas are small. Pin every milestone (ref +
-  commit in the owning repo; manifest SHA in the coordinator); check
-  drift before editing fork files. After a merge: conflict-marker scan,
-  full build, upstream regression suite, plus one real playthrough.
+- Merge upstream early while deltas are small. Pin every milestone
+  (ref + commit in the owning repo); check drift before editing fork
+  files. After a merge: conflict-marker scan, full build, upstream
+  regression suite, plus one real playthrough.
 - Shared logic belongs in the upstream/shared service layer, not the fork
   route module, or paths diverge. Follow upstream moves; fix imports in
   the same commit.
@@ -237,9 +234,10 @@ Unfamiliar area: INDEX → ADRs → source.
 - Commit + push when a task is done; every touched repo ends clean
   (`git status` clean for owned files). Push failure → report commit +
   error, never "done". Exempt only on explicit instruction or genuine block.
-- Fresh clone must suffice: bootstrap the workspace from
-  `gestatome-workspace/workspace.yaml`; no reliance on local caches or
-  owner-only sibling checkouts beyond documented access requirements.
+- Fresh clone must suffice: clone each sibling by its own remote per the
+  coordinator README (`keepverse/gestatome-workspace`); no reliance on
+  local caches or owner-only sibling checkouts beyond documented access
+  requirements.
 - Before first public push of a new surface: docs English, GUI
   EN/VI-switchable, CONTRIBUTING/SECURITY present, secret/commercial scan
   clean, corresponding source available. Owner opens publish rounds;

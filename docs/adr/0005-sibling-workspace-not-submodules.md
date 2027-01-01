@@ -35,10 +35,13 @@ root model. The coordinator is therefore kept deliberately thin.
    `gestatome-workspace`; it contains only coordination documentation
    (README/AGENTS), `.gitignore`, and `.gitattributes` — the same thin
    shape as the Keepverse root.
-2. **Siblings are independent repositories placed beside the coordinator.**
-   `gestatome`, the full Keepverse sibling set, `marinara-engine`, and
-   `vcmi` each keep their own history, branches, remotes, CI, and releases.
-   The coordinator ignores sibling directories and never commits their source.
+2. **Siblings are independent repositories; Keepverse is nested.**
+   `gestatome`, `marinara-engine`, and `vcmi` sit beside the coordinator.
+   Keepverse itself is nested: `gk-workflow` is a sibling directory, and
+   the nine `gk-*` repositories live **inside** it, exactly as in the real
+   Keepverse tree. Each keeps its own history, branches, remotes, CI, and
+   releases. The coordinator ignores sibling directories and never commits
+   their source.
 3. **No submodules and no coordinator pin manifest.** Do not add sibling
    systems as submodules of either repository, and do not record every
    sibling's SHA in the coordinator. Each sibling resolves and releases
@@ -46,9 +49,10 @@ root model. The coordinator is therefore kept deliberately thin.
    that slice's own lockfiles/manifests inside the owning repositories,
    never by a workspace-wide pin table.
 4. **No coordinator bootstrap/check framework.** Setup is ordinary `git
-   clone` of each sibling beside the coordinator (listed in the
-   coordinator README). Private siblings require their normal credentials
-   and fail by name; there is no light/full CI split to maintain.
+   clone` of each sibling (listed in the coordinator README; Keepverse
+   siblings clone into `gk-workflow/`). Private siblings require their
+   normal credentials and fail by name; there is no light/full CI split
+   to maintain.
 5. **Integration is explicit.** A cross-repository gate is justified only
    by a real integrated slice. It checks out the required siblings beside
    one another and runs the owning repositories' commands; it does not
