@@ -97,6 +97,13 @@ to think is mandatory; writing a file about it is not.
 - **License:** AGPL-3.0-only. Never relicense a vendored tree (each keeps
   its own license); any third-party import updates `NOTICE.md` in the
   same commit (source, version/commit, license, dated change note).
+- **No hard-coded values, no local bias:** a clone anywhere must stand
+  alone. Repo-relative paths only — never absolute machine paths,
+  home folders, or machine-local shares in code, docs, or config. Pin
+  everything exact (full SHA / exact version); no floating tags or
+  ranges. Ports, hosts, tool paths, and machine locations are
+  configuration or documented env vars, never literals that hold only
+  on one machine. Enforced by `scripts/check-portability.mjs` (CI).
 - **Secrets/private data never in Git:** no keys, `.env`, tokens, real
   saves, session histories, private prompts, commercial assets. Players
   point to data they own. Public docs skip personal paths/profiles.

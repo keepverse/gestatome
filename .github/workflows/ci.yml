@@ -21,3 +21,5 @@ jobs:
         run: node scripts/check-submodules.mjs
       - name: Check locales and hard-coded UI strings
         run: node scripts/check-locales.mjs
+      - name: Check portability (no machine paths, no floating pins)
+        run: node scripts/check-portability.mjs
