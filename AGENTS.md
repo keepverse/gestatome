@@ -103,8 +103,11 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
   features; new commands join the registry, new content enters as data.
 - **Mods are external packages, never bundled code or content:** manifest
   (id, version, contract compatibility, declared capabilities, license).
-  Mods propose through the same validate → write → receipt loop; no
-  direct state writes, no second store, no ambient capabilities —
+  Data is **tiered, not banned**: shared canonical state is engine-owned
+  (changes only via validate → write → receipt); mod-owned state goes in
+  the engine's flexible data layer, namespaced by mod id — never a second
+  database (that wrecks save/load/backup/migration); disposable scratch
+  stays outside the save and must be regenerable. No ambient capabilities:
   undeclared capability = contract proposal (ADR), not a workaround.
 - **Surfaces stay mod-neutral:** mod-added data renders generically via
   the contract + the mod's own locale keys; zero per-mod frontend code.

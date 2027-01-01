@@ -1,6 +1,7 @@
 # ADR-0003: Modding support is an architecture rule, not a feature
 
 Status: Accepted, 01-01-2027. Applies to GestaTome **and** Keepverse.
+Amended 01-01-2027 (owner): data-access clause reworked — see Decision §3. Forbidding mods any store where the engine offers a flexible data layer forces second databases, which wreck save/load; the rule now tiers access instead of banning it.
 
 ## Context
 
@@ -28,13 +29,28 @@ modding — and existing violations are recorded instead of rediscovered.
    contract-versioned extension points over hard-coded switch/if chains
    and per-feature special cases in core. New command types go through a
    registry; new content enters as data, not code.
-3. **Mods are external content, never bundled code.** A mod is a package
-   of data (and, engine-side, declared extensions) loaded through the
-   contract with a manifest: id, version, engine-contract compatibility,
-   declared capabilities, license. Mods cannot write state directly,
-   cannot bypass proposal validation, and cannot introduce a second
-   canonical store. What a mod may *propose* still flows through the
-   same validate → write → receipt loop as first-party content.
+3. **Mods are external content, never bundled code — and they get a data
+   tier, not a ban.** A mod is a package of data (and, engine-side,
+   declared extensions) loaded through the contract with a manifest: id,
+   version, engine-contract compatibility, declared capabilities, license.
+   Data access is tiered, and the tiers are the rule:
+   - **Shared canonical state** (sheet, inventory, world, receipts) is
+     engine-owned. Mods never write it directly; changes flow through
+     the same validate → write → receipt loop as first-party content.
+   - **Mod-owned flexible data** lives in the engine's own flexible data
+     layer (the data engine's schemaless/document kinds), namespaced by
+     mod id. This is the *supported* place for mod state — new entity
+     kinds, blob payloads, per-mod progress. Mods do **not** spin up
+     second databases; save/load, backup, and migration then cover mod
+     data for free, in the same save file and the same transaction
+     boundaries as core state.
+   - **Scratch/private caches** the mod fully owns stay outside the save
+     and are explicitly disposable (regenerated, never required to
+     reconstruct a story). Anything a story depends on belongs in the
+     flexible tier, not in a private file.
+   What a mod may *propose* against shared state still flows through the
+   same validate → write → receipt loop; its own flexible data is
+   written through the data layer's contract, namespaced and versioned.
 4. **Capability gating is explicit.** Engine-facing mod capabilities
    (new verbs, new entities, economy hooks, world hooks) are declared in
    the contract and granted per mod manifest — never ambient. A mod
@@ -68,6 +84,12 @@ modding — and existing violations are recorded instead of rediscovered.
 - Mod packaging discipline (manifest, declared capabilities, contract
   version) is defined now, before any mod exists, so the first real mod
   arrives into a governed seam rather than inventing one.
+- Mod data rides the engine's flexible layer from day one: mod state is
+  saved, backed up, migrated, and replayed with core state — no second
+  database, no parallel save/load path, no mod data lost on upgrade.
+  The price is discipline on the engine side: the flexible layer needs
+  per-kind schema *contracts* (namespacing, versioning, size/retention
+  limits) so flexibility does not decay into an ungoverned swamp.
 
 ## References
 
