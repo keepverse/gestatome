@@ -1,0 +1,40 @@
+# Secrets and local configuration — never commit
+.env
+.env.*
+!.env.example
+*.local
+secrets/
+credentials.*
+
+# Player data and local saves — lives on the player's machine only
+data/
+saves/
+sessions/
+*.save
+*.tome-data/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+bin/
+obj/
+out/
+target/
+.next/
+.nuget/
+
+# Caches and tooling
+.cache/
+tmp/
+temp/
+*.log
+coverage/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
