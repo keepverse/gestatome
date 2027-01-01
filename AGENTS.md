@@ -162,27 +162,31 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
   migration note (ADR + version); silent breakage of saved sessions is
   a data-loss bug, not a cleanup.
 
-## Submodules & forks — entropy control
+## Workspace & forks — entropy control
 
-Only via [docs/submodules.md](docs/submodules.md): one row per tree (path,
-remote, full-SHA pin, mode, purpose, status). Register before adding.
+Follow [ADR-0005](docs/adr/0005-sibling-workspace-not-submodules.md):
+`gestatome-workspace` is a separate coordinator repo; `gestatome`,
+`gk-core`, `marinara-engine`, and `vcmi` are independent sibling repos.
+**No submodules** in this repo or the coordinator. Reproducible
+composition lives only in `gestatome-workspace/workspace.yaml`
+(remote, sibling path, role, visibility, exact SHA) and is verified by
+that repo's `scripts/check-workspace.mjs`.
 
-- `node scripts/check-submodules.mjs` (in CI) fails on registry ↔
-  `.gitmodules` ↔ checkout disagreement, non-SHA pins, or loose changes
-  inside a submodule. Submodules = forks we patch/build from source;
-  stable deps are pinned packages/services behind contracts, not vendored.
+- This repo's CI guards its own ADR index, debt ledger, and locales; it
+  never claims sibling cleanliness and never copies another repo's gates.
+- Change a sibling in its own repo first, then bump its manifest SHA in
+  the coordinator. Stable deps are consumed as pinned contracts, not
+  vendored copies.
 - Fork logic lives in fork-owned files; upstream files get thin, marked
   hooks only — never handler bodies. Small hunks, no rewrites/reorders,
   no formatter/`--fix` sweeps over vendor trees; format only touched lines.
 - Merge upstream early while deltas are small. Pin every milestone (ref +
-  commit in the registry row); check drift before editing vendored files.
-  After a merge: conflict-marker scan, full build, upstream regression
-  suite, plus one real playthrough of the touched loop.
+  commit in the owning repo; manifest SHA in the coordinator); check
+  drift before editing fork files. After a merge: conflict-marker scan,
+  full build, upstream regression suite, plus one real playthrough.
 - Shared logic belongs in the upstream/shared service layer, not the fork
   route module, or paths diverge. Follow upstream moves; fix imports in
   the same commit.
-- Bump pin = commit in the submodule first, then pointer + registry row
-  in one commit here. Removal = `removed` row for one cycle, then delete.
 - Passthrough layers only listen; they never transform data. Byte-exact
   upstream signatures (e.g. fetch wrappers) are preserved.
 
@@ -200,8 +204,9 @@ Unfamiliar area: INDEX → ADRs → source.
 - Commit + push when a task is done; every touched repo ends clean
   (`git status` clean for owned files). Push failure → report commit +
   error, never "done". Exempt only on explicit instruction or genuine block.
-- Fresh clone must suffice (`--recurse-submodules` / documented fetch):
-  no reliance on local caches, sibling checkouts, or owner-only trees.
+- Fresh clone must suffice: bootstrap the workspace from
+  `gestatome-workspace/workspace.yaml`; no reliance on local caches or
+  owner-only sibling checkouts beyond documented access requirements.
 - Before first public push of a new surface: docs English, GUI
   EN/VI-switchable, CONTRIBUTING/SECURITY present, secret/commercial scan
   clean, corresponding source available. Owner opens publish rounds;

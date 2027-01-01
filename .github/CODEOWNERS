@@ -4,6 +4,5 @@
 # Governance surface: changes here need explicit review.
 /.github/ @letuhao
 /scripts/ @letuhao
-/docs/submodules.md @letuhao
 /docs/adr/ @letuhao
-.gitmodules @letuhao
+/docs/tech-debt.md @letuhao

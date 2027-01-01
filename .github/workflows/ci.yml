@@ -9,13 +9,14 @@ permissions:
 
 jobs:
   governance:
-    name: Submodule governance check
+    name: Product governance check
     runs-on: ubuntu-latest
     steps:
+      # ADR-0005: this repository owns only its product layer. Sibling
+      # composition and pins live in gestatome-workspace; public CI must
+      # not clone private siblings or duplicate their workflows.
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - name: Check submodule registry, pins, and cleanliness
+      - name: Check ADR index, debt ledger, and no-submodule rule
         run: node scripts/check-submodules.mjs
       - name: Check locales and hard-coded UI strings
         run: node scripts/check-locales.mjs

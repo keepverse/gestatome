@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// GestaTome submodule governance check.
+// GestaTome product-repository governance check.
 //
-// Verifies three things, so sub-"modules" cannot silently grow into entropy:
-//   1. Every submodule in .gitmodules is registered in docs/submodules.md,
-//      and every ACTIVE registry row exists in .gitmodules.
-//   2. For each initialized submodule, its HEAD matches the pinned commit
-//      recorded in the registry, and its working tree is clean.
-//   3. No unregistered or stale rows hide in the registry.
+// ADR-0005 removed submodules: sibling repositories are independent and
+// their reproducible composition lives in gestatome-workspace/workspace.yaml.
+// This script therefore guards only this repository's own audit trail:
+//   1. ADR files are numbered uniquely and indexed in docs/INDEX.md.
+//   2. docs/tech-debt.md exists and every TD-NNNN row is well formed.
+//   3. No .gitmodules or tracked submodule metadata reappears here.
 //
 // Usage: node scripts/check-submodules.mjs
-// Exit code 0 = registry, .gitmodules and checkouts agree. Non-zero = drift.
+// Exit code 0 = product-repo governance is clean. Non-zero = drift.
 // No dependencies beyond Node's standard library.
 
 import { spawnSync } from "node:child_process";
@@ -76,132 +76,28 @@ function checkDebtLedger(rootDir, errs) {
 checkAdrIndex();
 checkDebtLedger(root, errors);
 
-// --- Parse .gitmodules (minimal, dependency-free) ---------------------------
-function parseGitmodules() {
-  const file = join(root, ".gitmodules");
-  if (!existsSync(file)) return [];
-  const text = readFileSync(file, "utf8");
-  const entries = [];
-  let current = null;
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const header = line.match(/^\[submodule\s+"(.+)"\]$/);
-    if (header) {
-      current = { name: header[1], path: null, url: null };
-      entries.push(current);
-      continue;
+// ADR-0005: sibling repositories live in gestatome-workspace, not here.
+if (existsSync(join(root, ".gitmodules"))) {
+  errors.push(".gitmodules exists in the product repository — ADR-0005 forbids submodules here; composition belongs in gestatome-workspace/workspace.yaml.");
+}
+const tracked = git(["ls-files"], root);
+if (tracked !== null) {
+  for (const file of tracked.split(/\r?\n/).filter(Boolean)) {
+    if (file.startsWith(".git/modules/")) {
+      errors.push(`Tracked submodule metadata found: ${file}.`);
     }
-    if (!current) continue;
-    const kv = line.match(/^([A-Za-z]+)\s*=\s*(.+)$/);
-    if (kv && (kv[1] === "path" || kv[1] === "url")) current[kv[1]] = kv[2].trim();
   }
-  return entries.filter((e) => e.path);
+} else {
+  warnings.push("git ls-files unavailable; tracked submodule metadata check skipped.");
 }
-
-// --- Parse the registry table in docs/submodules.md --------------------------
-function parseRegistry() {
-  const file = join(root, "docs", "submodules.md");
-  if (!existsSync(file)) {
-    errors.push("docs/submodules.md is missing — the submodule registry must exist.");
-    return [];
-  }
-  const lines = readFileSync(file, "utf8").split(/\r?\n/);
-  const rows = [];
-  let headerIdx = -1;
-  let col = null;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line.startsWith("|")) continue;
-    const cells = line.split("|").slice(1, -1).map((c) => c.trim());
-    if (headerIdx === -1) {
-      const lower = cells.map((c) => c.toLowerCase());
-      const pathCol = lower.findIndex((c) => c.includes("path"));
-      const pinCol = lower.findIndex((c) => c.includes("pinned"));
-      const statusCol = lower.findIndex((c) => c.includes("status"));
-      if (pathCol >= 0 && pinCol >= 0 && statusCol >= 0) {
-        headerIdx = i;
-        col = { path: pathCol, pin: pinCol, status: statusCol };
-      }
-      continue;
-    }
-    if (/^-+$/.test(cells[0].replace(/\s/g, "")) || cells.every((c) => /^[-: ]+$/.test(c))) continue;
-    rows.push({
-      path: cells[col.path].replace(/`/g, ""),
-      pin: cells[col.pin].replace(/`/g, ""),
-      status: cells[col.status].toLowerCase(),
-    });
-  }
-  if (headerIdx === -1) {
-    errors.push("docs/submodules.md: registry table header (Path / Pinned commit / Status) not found.");
-  }
-  return rows;
-}
-
-const subs = parseGitmodules();
-const registry = parseRegistry();
-const byPath = new Map(registry.map((r) => [r.path, r]));
-const active = registry.filter((r) => r.status === "active");
-const planned = registry.filter((r) => r.status === "planned");
-
-for (const row of planned) {
-  if (subs.some((s) => s.path === row.path)) {
-    warnings.push(`"${row.path}" is registered as planned but already present in .gitmodules — promote it to active or remove the entry.`);
-  }
-}
-
-if (subs.length === 0 && active.length === 0) {
-  if (errors.length > 0) {
-    for (const w of warnings) console.warn(`WARN: ${w}`);
-    for (const e of errors) console.error(`ERROR: ${e}`);
-    console.error(`\n${errors.length} problem(s). Fix the registry, .gitmodules, and checkouts so all three agree, in one commit.`);
-    process.exit(1);
-  }
-  console.log(`OK: no submodules yet (${planned.length} planned). Registry and .gitmodules agree.`);
-  process.exit(0);
-}
-
-for (const sub of subs) {
-  const row = byPath.get(sub.path);
-  if (!row) {
-    errors.push(`Unregistered submodule "${sub.path}" (${sub.name}) — add a row to docs/submodules.md before committing .gitmodules changes.`);
-    continue;
-  }
-  if (row.status !== "active") {
-    errors.push(`Submodule "${sub.path}" exists in .gitmodules but registry status is "${row.status}" — set it to active.`);
-    continue;
-  }
-  const checkout = join(root, sub.path);
-  if (!existsSync(join(checkout, ".git"))) {
-    errors.push(`Submodule "${sub.path}" is not initialized — run: git submodule update --init ${sub.path}`);
-    continue;
-  }
-  const head = git(["rev-parse", "HEAD"], checkout);
-  if (!head) {
-    errors.push(`Submodule "${sub.path}": cannot read HEAD.`);
-    continue;
-  }
-  const pin = row.pin.toLowerCase();
-  if (!/^[0-9a-f]{40}$/.test(pin)) {
-    errors.push(`Submodule "${sub.path}": pinned commit "${row.pin}" is not a full 40-char SHA — pins must be exact, never a branch name.`);
-  } else if (head.toLowerCase() !== pin) {
-    errors.push(`Submodule "${sub.path}": HEAD ${head.slice(0, 12)} != pinned ${pin.slice(0, 12)} — update the registry row and .gitmodules pointer in the same commit, or reset the checkout to the pin.`);
-  }
-  const dirty = git(["status", "--porcelain"], checkout);
-  if (dirty) {
-    errors.push(`Submodule "${sub.path}" has uncommitted changes — commit or stash inside the submodule first; do not carry loose changes across the parent repo.`);
-  }
-}
-
-for (const row of active) {
-  if (!subs.some((s) => s.path === row.path)) {
-    errors.push(`Registry row "${row.path}" is active but missing from .gitmodules — either add the submodule or set the row to planned/removed.`);
-  }
+if (existsSync(join(root, "docs", "submodules.md"))) {
+  errors.push("docs/submodules.md still exists — replace it with the gestatome-workspace manifest model (ADR-0005).");
 }
 
 for (const w of warnings) console.warn(`WARN: ${w}`);
 if (errors.length > 0) {
   for (const e of errors) console.error(`ERROR: ${e}`);
-  console.error(`\n${errors.length} problem(s). Fix the registry, .gitmodules, and checkouts so all three agree, in one commit.`);
+  console.error(`\n${errors.length} problem(s).`);
   process.exit(1);
 }
-console.log(`OK: ${subs.length} submodule(s) registered, pinned, and clean.`);
+console.log("OK: product-repository governance clean; no submodules (ADR-0005).");
