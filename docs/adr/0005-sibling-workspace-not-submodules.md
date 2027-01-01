@@ -22,29 +22,33 @@ Keepverse by `gk-core` alone is explicitly wrong: `gk-core` is only the
 engine repository inside that workspace.
 
 This is also the established enterprise polyrepo pattern: one workspace
-contains several independent repositories, while an integration manifest
-records the reproducible composition. Ready-made tools such as
-`git-nest` formalize that model without submodules. GestaTome needs the
-same ownership boundary, but can keep the manifest and bootstrap logic
-small and explicit.
+contains several independent repositories. A first implementation added
+a coordinator-owned manifest (`workspace.yaml`) plus Node bootstrap/check
+scripts to pin every sibling. The owner rejected that layer: it invents
+a second composition system beside the real repositories, duplicates
+knowledge the siblings already own, and diverges from Keepverse's actual
+root model. The coordinator is therefore kept deliberately thin.
 
 ## Decision
 
 1. **The workspace coordinator is its own Git repository.** Today it is
-   `gestatome-workspace`; it contains only the manifest, bootstrap/check
-   scripts, and coordination documentation.
+   `gestatome-workspace`; it contains only coordination documentation
+   (README/AGENTS), `.gitignore`, and `.gitattributes` — the same thin
+   shape as the Keepverse root.
 2. **Siblings are independent repositories placed beside the coordinator.**
-   `gestatome`, `gk-core`, `marinara-engine`, and `vcmi` each keep their
-   own history, branches, remotes, CI, and releases. The coordinator
-   ignores sibling directories and never commits their source.
-3. **No submodules.** Do not add sibling systems as submodules of either
-   the coordinator or the product repository. A reproducible workspace is
-   expressed in `gestatome-workspace/workspace.yaml`, with each sibling's
-   remote, relative path, role, visibility, and exact commit SHA.
-4. **Bootstrap is manifest-driven.** `scripts/bootstrap-workspace.mjs`
-   clones or checks out siblings at manifested revisions. It refuses to
-   move a dirty sibling checkout. Private siblings require credentials;
-   public CI validates the manifest without cloning them.
+   `gestatome`, the full Keepverse sibling set, `marinara-engine`, and
+   `vcmi` each keep their own history, branches, remotes, CI, and releases.
+   The coordinator ignores sibling directories and never commits their source.
+3. **No submodules and no coordinator pin manifest.** Do not add sibling
+   systems as submodules of either repository, and do not record every
+   sibling's SHA in the coordinator. Each sibling resolves and releases
+   itself; reproducibility of a *specific composition* is expressed by
+   that slice's own lockfiles/manifests inside the owning repositories,
+   never by a workspace-wide pin table.
+4. **No coordinator bootstrap/check framework.** Setup is ordinary `git
+   clone` of each sibling beside the coordinator (listed in the
+   coordinator README). Private siblings require their normal credentials
+   and fail by name; there is no light/full CI split to maintain.
 5. **Integration is explicit.** A cross-repository gate is justified only
    by a real integrated slice. It checks out the required siblings beside
    one another and runs the owning repositories' commands; it does not
@@ -57,11 +61,11 @@ small and explicit.
 ## Consequences
 
 - Keepverse and Marinara changes are made and released in their owning
-  repositories; the coordinator only records a reproducible composition.
-- Fresh workspace reconstruction is one manifest-driven bootstrap instead
-  of nested submodule rituals.
-- Public CI remains honest: it proves the manifest is well-formed, not
-  that private sibling trees are clean.
+  repositories; the coordinator records only where they live, not their pins.
+- Fresh workspace reconstruction is plain sibling clones instead of
+  nested submodule rituals or a bespoke bootstrap framework.
+- Public CI stays honest and small: each repository proves its own
+  contract; no repository claims another's checkout is clean.
 - Any future proposal to use submodules must explain why the proven
   sibling workspace model is insufficient for that specific case.
 
