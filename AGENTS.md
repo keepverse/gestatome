@@ -244,13 +244,9 @@ Unfamiliar area: INDEX → ADRs → source.
 
 ## Delivery
 
-- Workspace-wide delivery rules (commit + push in every touched repo,
-  fresh-clone sufficiency) are owned by the coordinator AGENTS.md at
+- Workspace-wide delivery rules are owned by the coordinator AGENTS.md at
   `keepverse/gestatome-workspace` — follow them there. This repo does
   not restate them.
-- Fresh clone must suffice per repo: clone each sibling by its own
-  remote per the coordinator README; no reliance on local caches or
-  owner-only sibling checkouts beyond documented access requirements.
 - Before first public push of a new surface: docs English, GUI
   EN/VI-switchable, CONTRIBUTING/SECURITY present, secret/commercial scan
   clean, corresponding source available. Owner opens publish rounds;

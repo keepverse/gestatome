@@ -46,6 +46,11 @@ function walk(dir) {
 }
 
 const TEXT_EXT = new Set([".md", ".yml", ".yaml", ".mjs", ".js", ".ts", ".tsx", ".json", ".toml", ".cfg", ".txt"]);
+// Extensionless tracked config (`.gitignore`, `.gitattributes`, `LICENSE`,
+// `CODEOWNERS`) is scanned too — excluding it was the second blind spot
+// (audit 2027-01-01 follow-up): a floating ref planted in `.gitignore`
+// passed while the guard claimed full coverage.
+const ALWAYS_SCAN = new Set([".gitignore", ".gitattributes", "LICENSE", "CODEOWNERS"]);
 const patterns = [
   { re: /[A-Za-z]:\\(?!n\b|t\b|r\b)/, why: "absolute Windows path" },
   { re: /(^|[\s"'`(])-?~?\/Users\/[A-Za-z0-9_.-]+\//, why: "home-directory path" },
@@ -55,7 +60,16 @@ const patterns = [
   { re: /:\s*latest\b/, why: "floating :latest tag (pin exact)" },
 ];
 
-const files = walk(root).filter((f) => TEXT_EXT.has(f.slice(f.lastIndexOf("."))));
+const files = walk(root).filter((f) => {
+  // Normalize first: on Windows `path.join` yields backslashes, so a raw
+  // lastIndexOf("/") never matches and the basename is the whole path —
+  // that silently excluded every ALWAYS_SCAN file (found by plant test).
+  const norm = f.replace(/\\/g, "/");
+  const base = norm.slice(norm.lastIndexOf("/") + 1);
+  const dot = base.lastIndexOf(".");
+  const ext = dot > 0 ? base.slice(dot) : "";
+  return ALWAYS_SCAN.has(base) || TEXT_EXT.has(ext);
+});
 for (const file of files) {
   const rel = file.slice(root.length + 1).replace(/\\/g, "/");
   if (rel.startsWith("scripts/check-portability.mjs")) continue; // this file defines the patterns
