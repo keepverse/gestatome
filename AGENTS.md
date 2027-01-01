@@ -64,6 +64,10 @@ to think is mandatory; writing a file about it is not.
 7. **Ship clean by construction.** No explicit content in this repo —
    defaults, fixtures, examples, screenshots, or dormant schema slots.
    Modding = generic engine seams + external user content, never bundled.
+   NSFW is judged by content, not labels: rating guidelines,
+   classification text, and opt-in toggles are mechanism, not content.
+   The test is whether the artifact itself contains or renders explicit
+   scenes — if it only describes what is allowed, it is not content.
 8. **Knowledge/role/branch separation in LLM context.** Never let one
    role's private context leak into another's prompt; served history,
    receipts, and cache keys must distinguish turn/save/session/request.
