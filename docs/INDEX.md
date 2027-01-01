@@ -11,3 +11,4 @@ One line per document. Read this first, then the ADR, then source.
 | [adr/0002-frontend-composition-contract-first.md](adr/0002-frontend-composition-contract-first.md) | Frontend composition: contract-first surfaces in thin hosts, staged toward federation; reuse-survey rule | Accepted |
 | [tech-debt.md](tech-debt.md) | Technical-debt ledger: registered rule violations with migration paths | Living |
 | [adr/0003-modding-support-is-an-architecture-rule.md](adr/0003-modding-support-is-an-architecture-rule.md) | Modding-support awareness as architecture rule (both repos); violations recorded as debt | Accepted |
+| [adr/0004-modding-architecture-audit.md](adr/0004-modding-architecture-audit.md) | Audit vs RimWorld/Factorio/Fabric/Bethesda/Paradox/SMAPI: five mechanisms adopted, four gaps registered as debt | Accepted |

@@ -109,6 +109,13 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
   database (that wrecks save/load/backup/migration); disposable scratch
   stays outside the save and must be regenerable. No ambient capabilities:
   undeclared capability = contract proposal (ADR), not a workaround.
+- **Adopt the proven mechanisms** (ADR-0004): stable data identities;
+  phased, ordered loading; explicit conflict semantics (namespaced ids,
+  declared overrides, errors — never silent last-wins); per-mod fault
+  isolation; versioned save compatibility. Two species: **data packs**
+  (default, zero code execution) vs **code mods** (opt-in capability,
+  engine-side only). Arbitrary code patching of other code is rejected
+  as an extension mechanism — unmet needs become contract proposals.
 - **Surfaces stay mod-neutral:** mod-added data renders generically via
   the contract + the mod's own locale keys; zero per-mod frontend code.
   Explicit capability belongs entirely to a user-installed mod package —
