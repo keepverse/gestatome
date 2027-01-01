@@ -248,13 +248,14 @@ Unfamiliar area: INDEX → ADRs → source.
 
 ## Delivery
 
-- Commit + push when a task is done; every touched repo ends clean
-  (`git status` clean for owned files). Push failure → report commit +
-  error, never "done". Exempt only on explicit instruction or genuine block.
-- Fresh clone must suffice: clone each sibling by its own remote per the
-  coordinator README (`keepverse/gestatome-workspace`); no reliance on
-  local caches or owner-only sibling checkouts beyond documented access
-  requirements.
+- Commit + push in **every touched repo** when a task is done; every
+  touched repo ends clean and pushed (verified against its own remote).
+  This is a workspace-wide rule owned by the coordinator
+  (`keepverse/gestatome-workspace` AGENTS.md) — follow it there; this
+  repo does not restate it.
+- Fresh clone must suffice per repo: clone each sibling by its own
+  remote per the coordinator README; no reliance on local caches or
+  owner-only sibling checkouts beyond documented access requirements.
 - Before first public push of a new surface: docs English, GUI
   EN/VI-switchable, CONTRIBUTING/SECURITY present, secret/commercial scan
   clean, corresponding source available. Owner opens publish rounds;
