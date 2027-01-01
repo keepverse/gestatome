@@ -12,12 +12,14 @@ systems, forced a light/full checkout split in CI (the Marinara fork is
 private), and diverged from Keepverse's actual model.
 
 Keepverse does not run as one repository. It is a coordinator workspace
-(`keepverse/gk-workflow`) beside independent sibling repositories such
-as `gk-core`, `gk-web`, `gk-forge`, `gk-fusion`, `gk-data`, and
-`gk-content`. Each sibling owns its history, workflows, releases, and
-access rules. Cross-repository gates explicitly checkout siblings beside
-one another; a clone that lacks a sibling refuses by name instead of
-silently passing a subset.
+(`keepverse/gk-workflow`) beside independent sibling repositories:
+`gk-core`, `gk-web`, `gk-forge`, `gk-fusion`, `gk-data`, `gk-content`,
+`gk-assets`, `gk-tests`, and `gk-vcmi`. Each sibling owns its history,
+workflows, releases, and access rules. Cross-repository gates explicitly
+checkout siblings beside one another; a clone that lacks a sibling
+refuses by name instead of silently passing a subset. Representing
+Keepverse by `gk-core` alone is explicitly wrong: `gk-core` is only the
+engine repository inside that workspace.
 
 This is also the established enterprise polyrepo pattern: one workspace
 contains several independent repositories, while an integration manifest

@@ -165,8 +165,11 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
 ## Workspace & forks — entropy control
 
 Follow [ADR-0005](docs/adr/0005-sibling-workspace-not-submodules.md):
-`gestatome-workspace` is a separate coordinator repo; `gestatome`,
-`gk-core`, `marinara-engine`, and `vcmi` are independent sibling repos.
+`gestatome-workspace` is a separate coordinator repo. Keepverse is the
+full sibling set (`gk-workflow` plus `gk-core`, `gk-web`, `gk-forge`,
+`gk-fusion`, `gk-data`, `gk-content`, `gk-assets`, `gk-tests`, `gk-vcmi`),
+beside `gestatome`, `marinara-engine`, and `vcmi`; `gk-core` alone is
+never shorthand for Keepverse.
 **No submodules** in this repo or the coordinator. Reproducible
 composition lives only in `gestatome-workspace/workspace.yaml`
 (remote, sibling path, role, visibility, exact SHA) and is verified by
