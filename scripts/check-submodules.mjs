@@ -13,7 +13,7 @@
 // No dependencies beyond Node's standard library.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,28 @@ function git(args, cwd = root) {
   const res = spawnSync("git", args, { cwd, encoding: "utf8" });
   return res.status === 0 ? res.stdout.trim() : null;
 }
+
+// --- ADRs are numbered, unique, and indexed ----------------------------------
+// Anti-entropy: decisions must be findable. A missing INDEX row or a
+// duplicate ADR number means the audit trail is already rotting.
+function checkAdrIndex() {
+  const adrDir = join(root, "docs", "adr");
+  const indexFile = join(root, "docs", "INDEX.md");
+  if (!existsSync(adrDir)) { errors.push("docs/adr/ is missing — decisions have no home."); return; }
+  const files = readdirSync(adrDir).filter((f) => /^\d{4}-.*\.md$/.test(f));
+  const numbers = new Map();
+  for (const f of files) {
+    const n = f.slice(0, 4);
+    if (numbers.has(n)) errors.push(`Duplicate ADR number ${n}: ${numbers.get(n)} and ${f} — renumber before committing.`);
+    numbers.set(n, f);
+  }
+  if (!existsSync(indexFile)) { errors.push("docs/INDEX.md is missing."); return; }
+  const index = readFileSync(indexFile, "utf8");
+  for (const f of files) {
+    if (!index.includes(f)) errors.push(`docs/adr/${f} is not listed in docs/INDEX.md — unindexed decisions will be lost.`);
+  }
+}
+checkAdrIndex();
 
 // --- Parse .gitmodules (minimal, dependency-free) ---------------------------
 function parseGitmodules() {

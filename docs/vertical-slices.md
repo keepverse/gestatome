@@ -37,6 +37,12 @@ checked by resending a turn; branch/retry behavior stated explicitly.
 
 ## Slice 3 — Read surfaces from receipts
 
+Surfaces are independent packages mounted into a thin host per
+[ADR-0002](adr/0002-frontend-composition-contract-first.md) (stage 1:
+packages + thin entrypoint; no federation machinery yet). Each surface
+starts with a reuse survey of existing surfaces, shared primitives, the
+engine contract, and host capabilities.
+
 **Acceptance:** *The player opens the tome and HUD and reads exactly the
 state the receipts describe — sheet, bag, journal — with no surface
 keeping its own copy of truth.*

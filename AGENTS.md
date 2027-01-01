@@ -91,6 +91,26 @@ Rationale behind every rule: [docs/lessons.md](docs/lessons.md) and
   memory; decompose just-in-time; reconcile each wave against the goal;
   record scope/goal changes, never silent drift.
 
+## Frontend composition (ADR-0002)
+
+- **Surfaces are independent packages, hosts are thin.** Each surface
+  (story/tome, HUD, chat, map, setup) owns its code and exposes one
+  entrypoint. It depends only on the engine contract and shared
+  primitives — never on another surface's internals or host internals.
+- **Contract is the only seam:** surfaces render receipt projections
+  and submit proposals; cross-surface traffic goes through the shell as
+  typed, versioned events. No surface touches host DOM/storage/state.
+- **Stage the machinery:** packages + thin mount (now) → web-component
+  lifecycle when a surface needs a second host (stage 2) → runtime
+  federation only when a second real host proves it pays (stage 3).
+  SOLID here is mechanical: one responsibility per surface, surfaces
+  depend on the contract, each consumes only the slice it renders.
+- **Reuse survey before building:** before creating any component,
+  abstraction, or dependency, record what exists — this repo's surfaces
+  and primitives, the engine contract, host capabilities, pinned
+  fork/upstream trees. Prefer reuse; put the survey in the PR. A new
+  duplicate surface/store/host hack is a review-blocking defect.
+
 ## Maintenance discipline (entropy is regression)
 
 - **Determinism is a feature:** all randomness comes from seeded RNGs;
